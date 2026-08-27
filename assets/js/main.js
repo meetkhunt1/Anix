@@ -16,7 +16,12 @@
 
     var backdrop = document.createElement('div');
     backdrop.className = 'nav-backdrop';
-    document.body.appendChild(backdrop);
+    /* The backdrop has to live INSIDE the masthead. The masthead is a sticky
+       element with a z-index, so it forms its own stacking context and the
+       drawer can never out-rank a backdrop that sits on <body>. Putting the
+       backdrop in the same context means it dims the header too, instead of
+       leaving the logo and contact strip lit up above the overlay. */
+    (nav.closest('.masthead') || document.body).appendChild(backdrop);
 
     function setOpen(open) {
       burger.setAttribute('aria-expanded', String(open));
