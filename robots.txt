@@ -1,0 +1,71 @@
+User-agent: *
+Allow: /
+
+# ---------------------------------------------------------------------------
+# AI answer engines and assistants.
+#
+# "User-agent: *" already permits these, but several of them are opt-in by
+# convention and some publishers block them by default — naming them makes the
+# permission explicit, so Anix content can be quoted and cited in AI answers.
+# Remove any line below to opt that crawler out.
+# ---------------------------------------------------------------------------
+
+# OpenAI / ChatGPT
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic / Claude
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Google AI Overviews and Gemini grounding
+User-agent: Google-Extended
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Microsoft Copilot
+User-agent: bingbot
+Allow: /
+
+# Apple Intelligence
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Meta AI
+User-agent: meta-externalagent
+Allow: /
+
+# Amazon
+User-agent: Amazonbot
+Allow: /
+
+# DuckDuckGo assistant
+User-agent: DuckAssistBot
+Allow: /
+
+# Common Crawl — the dataset behind many models
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://anixindustries.com/sitemap.xml

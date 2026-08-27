@@ -1,0 +1,13 @@
+{
+  "name": "anix-industries-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static site for Anix Industries. Run `npm run build` after editing assets/css/styles.css or assets/js/main.js.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "terser": "^5.36.0"
+  }
+}

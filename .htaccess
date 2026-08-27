@@ -1,0 +1,92 @@
+# Anix Industries — static site config (Apache / LiteSpeed)
+# Lives at the web root. Hostinger deploys the repo as-is, so this file
+# is what actually enables compression, caching and HTTPS in production.
+
+DirectoryIndex index.html
+Options -Indexes
+
+ErrorDocument 404 /404/index.html
+
+# --- keep repo-only files off the public site ------------------------------
+# Hostinger serves the repository root as the web root, so anything committed
+# here is reachable over HTTP. These files stay in git (they are documentation
+# and tooling) but must never be served.
+<FilesMatch "^(build\.mjs|package\.json|package-lock\.json|README\.md|\.gitignore)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # /google-sheet/ holds the Apps Script and the leads workbook; .git holds the
+  # full source history. Neither belongs on a public site.
+  RewriteRule ^(google-sheet|node_modules)/ - [F,L]
+  RewriteRule ^\.git - [F,L]
+</IfModule>
+
+# --- canonical host + HTTPS ------------------------------------------------
+# Enable once DNS points here. Adjust the domain if you launch on a subdomain.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # Drop the www prefix (one canonical host = one set of rankings)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+  # Add the trailing slash so /engine-valve and /engine-valve/ don't both index
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !(/$|\.[a-zA-Z0-9]{2,5}$)
+  RewriteRule ^(.*)$ /$1/ [R=301,L]
+
+  # Legacy WordPress paths that no longer exist as pages
+  RewriteRule ^wp-admin/?$ / [R=301,L]
+  RewriteRule ^wp-login\.php$ / [R=301,L]
+</IfModule>
+
+# --- compression ------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml \
+    application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# --- caching ----------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Fingerprint-free filenames, so keep HTML uncached and assets long-lived.
+  ExpiresByType text/html                 "access plus 0 seconds"
+  ExpiresByType text/css                  "access plus 1 year"
+  ExpiresByType application/javascript    "access plus 1 year"
+  ExpiresByType image/webp                "access plus 1 year"
+  ExpiresByType image/png                 "access plus 1 year"
+  ExpiresByType image/jpeg                "access plus 1 year"
+  ExpiresByType image/svg+xml             "access plus 1 year"
+  ExpiresByType application/pdf           "access plus 1 month"
+  ExpiresByType font/woff2                "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|webp|png|jpe?g|svg|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # --- security headers -----------------------------------------------------
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+AddType image/webp .webp

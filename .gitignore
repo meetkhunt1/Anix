@@ -1,0 +1,14 @@
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Build tooling — installed locally with `npm install`, never deployed.
+# The BUILT files (assets/css/styles.min.css, assets/js/main.min.js) ARE
+# committed on purpose: Hostinger just serves files, it does not run a build.
+node_modules/
+npm-debug.log*
