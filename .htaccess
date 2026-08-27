@@ -7,6 +7,18 @@ Options -Indexes
 
 ErrorDocument 404 /404/index.html
 
+# --- LiteSpeed page cache ---------------------------------------------------
+# Hostinger's LiteSpeed kept serving a cached copy of the OLD WordPress home
+# page for days after WordPress was deleted (Age: 169292, and the response
+# still carried a wp-json Link header), so visitors and Googlebot got a 311KB
+# Elementor page instead of the 29KB static one sitting on disk.
+# Every page here is already a static file with its own Cache-Control, so a
+# server-side page cache buys nothing and can only serve stale content.
+<IfModule LiteSpeed>
+  CacheDisable public /
+</IfModule>
+
+
 # --- keep repo-only files off the public site ------------------------------
 # Hostinger serves the repository root as the web root, so anything committed
 # here is reachable over HTTP. These files stay in git (they are documentation
